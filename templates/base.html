@@ -1,0 +1,427 @@
+```html
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+
+<section class="hero-section mb-5">
+
+    <div class="hero-card p-5 rounded-5 shadow-lg">
+
+        <div class="row align-items-center">
+
+            <div class="col-lg-7">
+
+                <span class="badge bg-warning text-dark px-3 py-2 mb-3">
+                    AI Powered E-Commerce
+                </span>
+
+                <h1 class="display-3 fw-bold mb-3">
+
+                    Smart Shop AI
+
+                </h1>
+
+                <p class="lead text-secondary mb-4">
+
+                    فروشگاه هوشمند مجهز به
+                    سیستم پیشنهاد محصول
+                    مبتنی بر شبکه عصبی
+
+                </p>
+
+                <div class="d-flex gap-3">
+
+                    <a
+                        href="#products"
+                        class="btn btn-neon btn-lg"
+                    >
+                        مشاهده محصولات
+                    </a>
+
+                    <a
+                        href="{% url 'dashboard' %}"
+                        class="btn btn-glass btn-lg"
+                    >
+                        AI Dashboard
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-5 text-center mt-5 mt-lg-0">
+
+                <div class="hero-icon">
+
+                    🛍️
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- SEARCH + FILTER -->
+
+<div class="search-filter-card p-4 rounded-5 shadow-sm mb-5">
+
+    <div class="row g-3 align-items-center">
+
+        <div class="col-lg-8">
+
+            <form method="GET">
+
+                <div class="input-group">
+
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control search-input"
+                        placeholder="جستجوی محصول..."
+                        value="{{ request.GET.q }}"
+                    >
+
+                    <button class="btn btn-neon px-4">
+
+                        Search
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <form method="GET">
+
+                <input
+                    type="hidden"
+                    name="q"
+                    value="{{ request.GET.q }}"
+                >
+
+                <select
+                    name="category"
+                    class="form-select category-select"
+                    onchange="this.form.submit()"
+                >
+
+                    <option value="">
+                        همه دسته‌بندی‌ها
+                    </option>
+
+                    {% for category in categories %}
+
+                    <option
+                        value="{{ category.id }}"
+                        {% if request.GET.category == category.id|stringformat:"s" %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ category.name }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- PRODUCTS -->
+
+<section id="products">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold mb-1">
+                محصولات فروشگاه
+            </h2>
+
+            <p class="text-secondary">
+
+                {{ products.count }} محصول موجود
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="row g-4">
+
+        {% for product in products %}
+
+        <div class="col-xl-4 col-md-6">
+
+            <div class="product-card h-100">
+
+                <!-- IMAGE -->
+
+                <div class="product-image-wrapper">
+
+                    <img
+                        src="{{ product.image.url }}"
+                        class="product-image"
+                    >
+
+                    <div class="product-overlay">
+
+                        <a
+                            href="{% url 'product_detail' product.id %}"
+                            class="btn btn-light rounded-pill px-4"
+                        >
+                            مشاهده
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <!-- BODY -->
+
+                <div class="product-body p-4">
+
+                    <div class="d-flex justify-content-between mb-3">
+
+                        <span class="badge bg-light text-dark">
+
+                            {{ product.category.name }}
+
+                        </span>
+
+                        <span class="text-success fw-bold">
+
+                            ${{ product.price }}
+
+                        </span>
+
+                    </div>
+
+                    <h4 class="fw-bold mb-3">
+
+                        {{ product.name }}
+
+                    </h4>
+
+                    <p class="text-secondary">
+
+                        {{ product.description|truncatewords:15 }}
+
+                    </p>
+
+                    <a
+                        href="{% url 'product_detail' product.id %}"
+                        class="btn btn-neon w-100 mt-3"
+                    >
+                        مشاهده محصول
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="text-center py-5">
+
+            <h3>
+                محصولی پیدا نشد 😕
+            </h3>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<style>
+
+.hero-card {
+
+    background:
+    linear-gradient(
+        135deg,
+        rgba(108,92,231,0.12),
+        rgba(255,255,255,0.08)
+    );
+
+    border:
+    1px solid rgba(255,255,255,0.15);
+
+    backdrop-filter: blur(16px);
+}
+
+.hero-icon {
+
+    font-size: 10rem;
+
+    filter:
+    drop-shadow(
+        0 0 30px rgba(108,92,231,0.4)
+    );
+
+    animation:
+    floatAnim 3s ease-in-out infinite;
+}
+
+@keyframes floatAnim {
+
+    0% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-12px);
+    }
+
+    100% {
+        transform: translateY(0px);
+    }
+
+}
+
+.search-filter-card {
+
+    background: var(--surface);
+
+    border:
+    1px solid var(--border);
+}
+
+.search-input,
+.category-select {
+
+    border-radius: 18px !important;
+
+    border:
+    2px solid var(--border);
+
+    padding: 14px;
+
+    background: var(--surface);
+
+    color: var(--text);
+}
+
+.search-input:focus,
+.category-select:focus {
+
+    border-color: var(--primary);
+
+    box-shadow:
+    0 0 25px var(--primary-glow);
+}
+
+.product-card {
+
+    background: var(--surface);
+
+    border-radius: 28px;
+
+    overflow: hidden;
+
+    border:
+    1px solid var(--border);
+
+    transition: 0.35s ease;
+
+    box-shadow: var(--shadow-sm);
+}
+
+.product-card:hover {
+
+    transform:
+    translateY(-10px);
+
+    box-shadow:
+    var(--shadow-lg);
+}
+
+.product-image-wrapper {
+
+    position: relative;
+
+    overflow: hidden;
+
+    height: 280px;
+}
+
+.product-image {
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: cover;
+
+    transition: 0.4s ease;
+}
+
+.product-card:hover .product-image {
+
+    transform: scale(1.08);
+}
+
+.product-overlay {
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+    rgba(0,0,0,0.45);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    opacity: 0;
+
+    transition: 0.3s ease;
+}
+
+.product-card:hover .product-overlay {
+
+    opacity: 1;
+}
+
+.product-body {
+
+    display: flex;
+
+    flex-direction: column;
+
+    height: calc(100% - 280px);
+}
+
+</style>
+
+{% endblock %}
+```

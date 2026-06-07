@@ -1,0 +1,71 @@
+```html
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2 class="mb-4">
+    سبد خرید
+</h2>
+
+<table class="table table-bordered">
+
+    <thead>
+
+        <tr>
+            <th>محصول</th>
+            <th>تعداد</th>
+            <th>قیمت</th>
+            <th>حذف</th>
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+        {% for item in cart_items %}
+
+        <tr>
+
+            <td>
+                {{ item.product.name }}
+            </td>
+
+            <td>
+                {{ item.quantity }}
+            </td>
+
+            <td>
+                ${{ item.total_price }}
+            </td>
+
+            <td>
+
+                <a
+                    href="{% url 'remove_from_cart' item.id %}"
+                    class="btn btn-danger"
+                >
+                    حذف
+                </a>
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+<h3>
+    مجموع:
+    ${{ total_price }}
+</h3>
+<a
+    href="{% url 'checkout' %}"
+    class="btn btn-success mt-3"
+>
+    ثبت سفارش
+</a>
+{% endblock %}
+```

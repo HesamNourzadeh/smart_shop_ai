@@ -1,0 +1,839 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- ==================== BREADCRUMB ==================== -->
+<nav class="breadcrumb-nav">
+    <a href="/" class="breadcrumb-link">خانه</a>
+    <i class="fas fa-chevron-left mx-2"></i>
+    <a href="/?category={{ product.category.id }}" class="breadcrumb-link">{{ product.category.name }}</a>
+    <i class="fas fa-chevron-left mx-2"></i>
+    <span class="breadcrumb-current">{{ product.name }}</span>
+</nav>
+
+
+<!-- ==================== PRODUCT DETAIL SECTION ==================== -->
+<section class="product-detail-card">
+    <div class="row g-5">
+        
+        <!-- IMAGE GALLERY -->
+        <div class="col-lg-6">
+            <div class="image-gallery">
+                
+                <!-- MAIN IMAGE -->
+                <div class="main-image-wrap">
+                    <img 
+                        src="{{ product.image.url }}" 
+                        alt="{{ product.name }}" 
+                        class="main-product-image"
+                        id="mainImage"
+                    >
+                    
+                    <!-- DISCOUNT BADGE -->
+                    {% if product.discount_percent %}
+                    <div class="discount-flag">
+                        <span class="discount-number">٪{{ product.discount_percent }}</span>
+                        <span class="discount-text">تخفیف</span>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- FAVORITE BUTTON -->
+                    <button class="favorite-btn" id="favoriteBtn" onclick="toggleFavorite()">
+                        <i class="far fa-heart"></i>
+                    </button>
+                    
+                    <!-- ZOOM INDICATOR -->
+                    <div class="zoom-hint">
+                        <i class="fas fa-search-plus me-1"></i> hover برای بزرگنمایی
+                    </div>
+                </div>
+                
+                <!-- THUMBNAILS (if you have multiple images, otherwise skip) -->
+                {% if product.images.all %}
+                <div class="thumbnail-row">
+                    {% for img in product.images.all %}
+                    <div class="thumbnail-item {% if forloop.first %}active{% endif %}" 
+                         onclick="changeMainImage('{{ img.image.url }}', this)">
+                        <img src="{{ img.image.url }}" alt="thumbnail">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- PRODUCT INFO -->
+        <div class="col-lg-6">
+            <div class="product-info">
+                
+                <!-- CATEGORY + STOCK -->
+                <div class="info-top-row">
+                    <span class="info-category">
+                        <i class="fas fa-tag me-1"></i> {{ product.category.name }}
+                    </span>
+                    
+                    {% if product.stock > 0 %}
+                    <span class="stock-badge in-stock">
+                        <span class="stock-dot"></span> موجود در انبار ({{ product.stock }} عدد)
+                    </span>
+                    {% else %}
+                    <span class="stock-badge out-stock">
+                        <span class="stock-dot"></span> ناموجود
+                    </span>
+                    {% endif %}
+                </div>
+                
+                <!-- PRODUCT NAME -->
+                <h1 class="product-title-detail">{{ product.name }}</h1>
+                
+                <!-- AI RATING -->
+                <div class="ai-rating-box">
+                    <div class="stars">
+                        {% for i in "12345" %}
+                        <i class="fas fa-star {% if forloop.counter <= product.avg_rating|default:4 %}active{% endif %}"></i>
+                        {% endfor %}
+                    </div>
+                    <span class="rating-number">{{ product.avg_rating|default:"4.8" }}</span>
+                    <span class="rating-divider">|</span>
+                    <span class="ai-badge-sm">
+                        <i class="fas fa-robot me-1"></i> پیشنهاد AI
+                    </span>
+                </div>
+                
+                <!-- PRICE BLOCK -->
+                <div class="price-block-detail">
+                    {% if product.discount_percent %}
+                    <span class="old-price">${{ product.old_price }}</span>
+                    {% endif %}
+                    <span class="current-price">${{ product.price }}</span>
+                    {% if product.discount_percent %}
+                    <span class="saved-amount">صرفه‌جویی: ${{ product.price_saved }}</span>
+                    {% endif %}
+                </div>
+                
+                <!-- DESCRIPTION -->
+                <p class="product-description-detail">
+                    {{ product.description }}
+                </p>
+                
+                <!-- FEATURES LIST -->
+                {% if product.features %}
+                <div class="features-list">
+                    {% for feature in product.features %}
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>{{ feature }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <!-- QUANTITY + ADD TO CART -->
+                <div class="cart-actions">
+                    <div class="quantity-selector">
+                        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                        <input type="number" id="quantity" value="1" min="1" max="{{ product.stock }}" class="qty-input">
+                        <button class="qty-btn" onclick="changeQty(1)">+</button>
+                    </div>
+                    
+                    <a href="{% url 'add_to_cart' product.id %}?qty=1" 
+                       class="btn-add-to-cart" 
+                       id="addToCartBtn">
+                        <i class="fas fa-cart-plus me-2"></i> افزودن به سبد خرید
+                    </a>
+                </div>
+                
+                <!-- QUICK BUY -->
+                <a href="{% url 'buy_now' product.id %}" class="btn-buy-now">
+                    <i class="fas fa-bolt me-2"></i> خرید فوری
+                </a>
+                
+                <!-- SHIPPING INFO -->
+                <div class="shipping-info">
+                    <div class="ship-item">
+                        <i class="fas fa-truck-fast"></i>
+                        <span>ارسال رایگان برای سفارش‌های بالای $50</span>
+                    </div>
+                    <div class="ship-item">
+                        <i class="fas fa-shield-haltered"></i>
+                        <span>گارانتی بازگشت وجه ۷ روزه</span>
+                    </div>
+                </div>
+                
+                <!-- SOCIAL SHARE -->
+                <div class="share-buttons">
+                    <span class="share-label">اشتراک‌گذاری:</span>
+                    <a href="#" class="share-btn"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="share-btn"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="share-btn"><i class="fab fa-whatsapp"></i></a>
+                    <a href="#" class="share-btn copy-link" onclick="copyLink()">
+                        <i class="fas fa-link"></i>
+                    </a>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ==================== AI RECOMMENDATIONS ==================== -->
+<section class="recommendations-section">
+    
+    <div class="rec-header">
+        <div>
+            <h2 class="rec-title">
+                <i class="fas fa-brain me-2"></i> پیشنهادهای ویژه هوش مصنوعی برای شما
+            </h2>
+            <p class="rec-subtitle">بر اساس سلیقه و سبد خرید شما انتخاب شده‌اند</p>
+        </div>
+        <div class="rec-nav">
+            <button class="rec-arrow" onclick="scrollRecs(-1)"><i class="fas fa-chevron-right"></i></button>
+            <button class="rec-arrow" onclick="scrollRecs(1)"><i class="fas fa-chevron-left"></i></button>
+        </div>
+    </div>
+    
+    <div class="rec-scroll" id="recScroll">
+        {% for product in recommended_products %}
+        <div class="rec-card">
+            <a href="{% url 'product_detail' product.id %}">
+                <div class="rec-img-wrap">
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="rec-img">
+                    <div class="rec-overlay">
+                        <span>مشاهده</span>
+                    </div>
+                </div>
+            </a>
+            <div class="rec-body">
+                <span class="rec-category">{{ product.category.name }}</span>
+                <h6 class="rec-name">{{ product.name }}</h6>
+                <span class="rec-price">${{ product.price }}</span>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-rec">
+            <i class="fas fa-robot fa-2x mb-2"></i>
+            <p>AI در حال یادگیری سلیقه شماست... 😊</p>
+        </div>
+        {% endfor %}
+    </div>
+    
+</section>
+
+
+<!-- ==================== REVIEWS (placeholder for future) ==================== -->
+<section class="reviews-section">
+    <h3 class="mb-4">
+        <i class="fas fa-comments me-2"></i> نظرات کاربران
+    </h3>
+    <div class="review-placeholder">
+        <i class="fas fa-pen-fancy fa-2x mb-2"></i>
+        <p>اولین نفری باشید که دیدگاه خود را ثبت می‌کند</p>
+        <button class="btn-neon">ثبت نظر</button>
+    </div>
+</section>
+
+{% endblock %}
+
+
+{% block extra_css %}
+<style>
+    /* ==================== BREADCRUMB ==================== */
+    .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+        font-weight: 500;
+        color: var(--text-soft);
+    }
+    .breadcrumb-link {
+        color: var(--text-soft);
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+    .breadcrumb-link:hover {
+        color: var(--primary);
+    }
+    .breadcrumb-current {
+        color: var(--text);
+        font-weight: 700;
+    }
+
+    /* ==================== PRODUCT DETAIL CARD ==================== */
+    .product-detail-card {
+        background: var(--glass);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid var(--border);
+        border-radius: 32px;
+        padding: 2.5rem;
+        margin-bottom: 3rem;
+        box-shadow: var(--shadow-lg);
+    }
+
+    /* IMAGE GALLERY */
+    .main-image-wrap {
+        position: relative;
+        border-radius: 24px;
+        overflow: hidden;
+        background: var(--surface);
+        cursor: zoom-in;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .main-product-image {
+        width: 100%;
+        height: 440px;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .main-image-wrap:hover .main-product-image {
+        transform: scale(1.8);
+    }
+
+    .discount-flag {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        background: #e84118;
+        color: white;
+        border-radius: 16px;
+        padding: 0.4rem 1rem;
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(232,65,24,0.5);
+    }
+    .discount-number {
+        font-size: 1.2rem;
+        font-weight: 900;
+        display: block;
+    }
+    .discount-text {
+        font-size: 0.7rem;
+    }
+
+    .favorite-btn {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(8px);
+        border: none;
+        color: white;
+        font-size: 1.3rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        z-index: 2;
+    }
+    .favorite-btn:hover,
+    .favorite-btn.liked {
+        background: #ff6b9d;
+        box-shadow: 0 0 24px rgba(255,107,157,0.6);
+    }
+    .favorite-btn.liked i {
+        font-weight: 900;
+    }
+
+    .zoom-hint {
+        position: absolute;
+        bottom: 12px;
+        right: 16px;
+        background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(6px);
+        color: white;
+        padding: 0.3rem 0.9rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    .main-image-wrap:hover .zoom-hint {
+        opacity: 1;
+    }
+
+    /* THUMBNAILS */
+    .thumbnail-row {
+        display: flex;
+        gap: 0.8rem;
+        margin-top: 1.2rem;
+    }
+    .thumbnail-item {
+        width: 70px;
+        height: 70px;
+        border-radius: 16px;
+        overflow: hidden;
+        cursor: pointer;
+        border: 3px solid transparent;
+        transition: all 0.3s;
+    }
+    .thumbnail-item.active {
+        border-color: var(--primary);
+        box-shadow: 0 0 18px var(--primary-glow);
+    }
+    .thumbnail-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* ==================== PRODUCT INFO ==================== */
+    .info-top-row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+    .info-category {
+        background: var(--surface);
+        padding: 0.4rem 1.2rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+    .stock-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    .in-stock {
+        background: rgba(46,213,115,0.15);
+        color: #2ed573;
+    }
+    .out-stock {
+        background: rgba(232,65,24,0.15);
+        color: #e84118;
+    }
+    .stock-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .product-title-detail {
+        font-size: 2.2rem;
+        font-weight: 900;
+        margin-bottom: 1rem;
+        color: var(--text);
+    }
+
+    /* AI RATING */
+    .ai-rating-box {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 1.5rem;
+    }
+    .stars i {
+        color: #ddd;
+    }
+    .stars i.active {
+        color: #ffc048;
+    }
+    .rating-number {
+        font-weight: 700;
+    }
+    .rating-divider {
+        color: var(--border);
+    }
+    .ai-badge-sm {
+        background: linear-gradient(135deg, var(--primary), #ff6b9d);
+        color: white;
+        padding: 0.2rem 0.9rem;
+        border-radius: 14px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    /* PRICE */
+    .price-block-detail {
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    .old-price {
+        font-size: 1.2rem;
+        color: var(--text-soft);
+        text-decoration: line-through;
+    }
+    .current-price {
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: #2ed573;
+    }
+    .saved-amount {
+        background: rgba(46,213,115,0.15);
+        color: #2ed573;
+        padding: 0.3rem 0.9rem;
+        border-radius: 14px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    /* DESCRIPTION */
+    .product-description-detail {
+        color: var(--text-soft);
+        line-height: 2;
+        margin-bottom: 1.5rem;
+    }
+
+    /* FEATURES */
+    .features-list {
+        margin-bottom: 1.5rem;
+    }
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 0.5rem;
+        color: var(--text);
+    }
+    .feature-item i {
+        color: #2ed573;
+    }
+
+    /* QUANTITY + CART */
+    .cart-actions {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+    .quantity-selector {
+        display: flex;
+        align-items: center;
+        background: var(--surface);
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+    }
+    .qty-btn {
+        background: transparent;
+        border: none;
+        padding: 0.6rem 1.2rem;
+        font-size: 1.3rem;
+        cursor: pointer;
+        color: var(--text);
+        transition: background 0.2s;
+    }
+    .qty-btn:hover {
+        background: var(--primary);
+        color: white;
+    }
+    .qty-input {
+        width: 60px;
+        text-align: center;
+        border: none;
+        background: transparent;
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--text);
+        -moz-appearance: textfield;
+    }
+    .qty-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+    }
+
+    .btn-add-to-cart {
+        flex: 1;
+        background: linear-gradient(135deg, var(--primary), #6c5ce7);
+        color: white;
+        padding: 0.8rem 2rem;
+        border-radius: 16px;
+        font-weight: 700;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.3s;
+        box-shadow: 0 8px 24px var(--primary-glow);
+    }
+    .btn-add-to-cart:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 32px var(--primary-glow);
+        color: white;
+    }
+
+    .btn-buy-now {
+        display: block;
+        width: 100%;
+        background: transparent;
+        border: 2px solid #ff6b9d;
+        color: #ff6b9d;
+        padding: 0.8rem;
+        border-radius: 16px;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.3s;
+        margin-bottom: 1.5rem;
+    }
+    .btn-buy-now:hover {
+        background: #ff6b9d;
+        color: white;
+        box-shadow: 0 8px 24px rgba(255,107,157,0.4);
+    }
+
+    /* SHIPPING */
+    .shipping-info {
+        background: var(--surface);
+        border-radius: 16px;
+        padding: 1rem;
+        margin-bottom: 1.2rem;
+    }
+    .ship-item {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        color: var(--text-soft);
+    }
+    .ship-item i {
+        color: var(--primary);
+    }
+
+    /* SHARE */
+    .share-buttons {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .share-label {
+        font-size: 0.85rem;
+        color: var(--text-soft);
+    }
+    .share-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text);
+        text-decoration: none;
+        transition: all 0.3s;
+        border: 1px solid var(--border);
+    }
+    .share-btn:hover {
+        background: var(--primary);
+        color: white;
+        border-color: transparent;
+    }
+
+    /* ==================== RECOMMENDATIONS ==================== */
+    .recommendations-section {
+        background: var(--glass);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        padding: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .rec-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    .rec-title {
+        font-weight: 800;
+    }
+    .rec-subtitle {
+        color: var(--text-soft);
+        margin: 0;
+    }
+    .rec-arrow {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        cursor: pointer;
+        transition: all 0.3s;
+        color: var(--text);
+    }
+    .rec-arrow:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    .rec-scroll {
+        display: flex;
+        gap: 1.2rem;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+        scroll-behavior: smooth;
+    }
+    .rec-scroll::-webkit-scrollbar {
+        height: 6px;
+    }
+    .rec-scroll::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 10px;
+    }
+
+    .rec-card {
+        min-width: 200px;
+        max-width: 200px;
+        background: var(--surface);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.3s;
+        flex-shrink: 0;
+    }
+    .rec-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 14px 30px var(--primary-glow);
+    }
+    .rec-img-wrap {
+        position: relative;
+        height: 160px;
+        overflow: hidden;
+    }
+    .rec-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s;
+    }
+    .rec-card:hover .rec-img {
+        transform: scale(1.08);
+    }
+    .rec-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s;
+        color: white;
+        font-weight: 700;
+    }
+    .rec-card:hover .rec-overlay {
+        opacity: 1;
+    }
+    .rec-body {
+        padding: 0.8rem;
+    }
+    .rec-category {
+        font-size: 0.7rem;
+        color: var(--primary);
+        font-weight: 600;
+    }
+    .rec-name {
+        font-weight: 700;
+        margin: 0.3rem 0;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .rec-price {
+        font-weight: 800;
+        color: #2ed573;
+    }
+
+    .no-rec {
+        text-align: center;
+        color: var(--text-soft);
+        width: 100%;
+        padding: 2rem;
+    }
+
+    /* ==================== REVIEWS ==================== */
+    .reviews-section {
+        margin-bottom: 3rem;
+    }
+    .review-placeholder {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 3rem;
+        text-align: center;
+        color: var(--text-soft);
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 991px) {
+        .product-detail-card {
+            padding: 1.5rem;
+        }
+        .product-title-detail {
+            font-size: 1.6rem;
+        }
+        .current-price {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    // Quantity selector
+    function changeQty(delta) {
+        const input = document.getElementById('quantity');
+        let val = parseInt(input.value) || 1;
+        const max = parseInt(input.max) || 99;
+        val += delta;
+        if (val < 1) val = 1;
+        if (val > max) val = max;
+        input.value = val;
+        
+        // Update add to cart link
+        const cartBtn = document.getElementById('addToCartBtn');
+        cartBtn.href = "{% url 'add_to_cart' product.id %}?qty=" + val;
+    }
+
+    // Favorite toggle
+    function toggleFavorite() {
+        const btn = document.getElementById('favoriteBtn');
+        btn.classList.toggle('liked');
+        const icon = btn.querySelector('i');
+        if (btn.classList.contains('liked')) {
+            icon.classList.remove('far');
+            icon.classList.add('fas');
+        } else {
+            icon.classList.remove('fas');
+            icon.classList.add('far');
+        }
+    }
+
+    // Thumbnail switcher
+    function changeMainImage(url, el) {
+        document.getElementById('mainImage').src = url;
+        document.querySelectorAll('.thumbnail-item').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+    }
+
+    // Scroll recommendations
+    function scrollRecs(dir) {
+        const container = document.getElementById('recScroll');
+        container.scrollBy({ left: dir * 240, behavior: 'smooth' });
+    }
+
+    // Copy link
+    function copyLink() {
+        navigator.clipboard.writeText(window.location.href);
+        alert('🔗 لینک محصول کپی شد!');
+    }
+</script>
+{% endblock %}

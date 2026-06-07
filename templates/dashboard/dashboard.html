@@ -1,0 +1,121 @@
+```html
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1 class="mb-5">
+    Dashboard Analytics
+</h1>
+
+<div class="row">
+
+    <div class="col-md-3 mb-3">
+
+        <div class="card shadow text-center p-3">
+
+            <h5>Users</h5>
+            <h2>{{ total_users }}</h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3 mb-3">
+
+        <div class="card shadow text-center p-3">
+
+            <h5>Products</h5>
+            <h2>{{ total_products }}</h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3 mb-3">
+
+        <div class="card shadow text-center p-3">
+
+            <h5>Orders</h5>
+            <h2>{{ total_orders }}</h2>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3 mb-3">
+
+        <div class="card shadow text-center p-3">
+
+            <h5>Total Sales</h5>
+            <h2>${{ total_sales }}</h2>
+
+        </div>
+
+    </div>
+
+</div>
+
+<hr>
+
+<h3>
+    Most Viewed Product
+</h3>
+
+<p>
+    {{ most_viewed.product__name }}
+</p>
+
+<h3>
+    Best Selling Product
+</h3>
+
+<p>
+    {{ best_selling.product__name }}
+</p>
+
+<hr>
+
+<h2 class="mt-5">
+    Product Views Analytics
+</h2>
+
+<canvas id="viewsChart"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const ctx =
+document.getElementById(
+    'viewsChart'
+);
+
+new Chart(ctx, {
+
+    type: 'bar',
+
+    data: {
+
+        labels: {{ view_labels|safe }},
+
+        datasets: [{
+
+            label: 'Product Views',
+
+            data: {{ view_counts|safe }}
+
+        }]
+
+    }
+
+});
+
+</script>
+<a
+    href="{% url 'report_pdf' %}"
+    class="btn btn-success mb-4"
+>
+    Download PDF Report
+</a>
+{% endblock %}
+```
